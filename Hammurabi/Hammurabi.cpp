@@ -22,7 +22,7 @@ constexpr double STARVATION_DEFEAT_PERCENT = 45.0;
 
 const char* SAVE_FILENAME = "hammurabi_save.txt";
 
-// Модификатор урожайности (дополнительный параметр экономической модели)
+// Модификатор урожайности
 enum class Season {
     Normal = 0,   // Обычный год: 1–6 бушелей с акра
     Drought = 1,  // Засуха: 1–4 бушеля с акра
@@ -44,7 +44,7 @@ struct GameState {
     int lastWheatPerAcre = 0;
     int lastRatsAte = 0;
 
-    // Накопленный процент умерших от голода (для расчёта среднего P)
+    // Накопленный процент умерших от голода
     double totalStarvedPercent = 0.0;
 
     // Прогноз урожайности на предстоящий сбор
@@ -59,9 +59,6 @@ int randomInt(int minVal, int maxVal) {
     unsigned int r = (static_cast<unsigned int>(std::rand()) << 15) ^ static_cast<unsigned int>(std::rand());
     return minVal + static_cast<int>(r % range);
 }
-
-// Расход пшеницы на семена: 0.5 бушеля на акр (с округлением вверх).
-// Если преподаватель требует строго 5 бушелей на акр по тексту методички, замените на: return plantAcres * 5;
 int calcSeedCost(int plantAcres) {
     return (plantAcres + 1) / 2;
 }
@@ -303,7 +300,7 @@ bool simulateRound(GameState& state,
     int sellAcres,
     int eatWheat,
     int plantAcres) {
-    // 1. Применяем приказы игрока (торговля землёй, еда, посев)
+    // 1. Применение приказов игрока
     int seedCost = calcSeedCost(plantAcres);
     state.acres = state.acres + buyAcres - sellAcres;
     state.wheat = state.wheat
@@ -333,7 +330,7 @@ bool simulateRound(GameState& state,
     int ratsAte = (maxRats > 0) ? randomInt(0, maxRats) : 0;
     state.wheat -= ratsAte;
 
-    // 4. Чума (вероятность 15%, уменьшает население наполовину с округлением вниз)
+    // 4. Чума
     bool plague = (randomInt(1, 100) <= PLAGUE_CHANCE_PERCENT);
     if (plague) {
         state.population /= 2;
@@ -505,7 +502,7 @@ int main() {
         printFinalVerdict(state);
     }
 
-    // Очищаем сохранение после завершения партии
+    // Очищение сохранение после завершения партии
     clearSaveFile();
     return 0;
 }
